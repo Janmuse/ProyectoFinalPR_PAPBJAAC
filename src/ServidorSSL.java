@@ -89,7 +89,7 @@ public class ServidorSSL implements Runnable {
         //REVISAR
           private String procesarComando(String comando) {
             if (comando.isEmpty()) return "ERROR|400|Comando vacío";
-            String[] p = comando.split("\\ | ");
+            String[] p = comando.split("\\|");
             String accion = p[0].toUpperCase();
 
             try {
