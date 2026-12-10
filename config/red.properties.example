@@ -1,0 +1,21 @@
+# CONFIGURACIÓN DE RED Y CANALES
+server.host=local host
+puerto.ssl=8443
+puerto.tcp=7000
+puerto.udp=7777
+
+multicast.ip=228.5.6.7
+multicast.puerto=9877
+multicast.interfaz=
+
+# SEGURIDAD SSL/TLS mis almacenes de prueba
+
+ssl.keystore=config/keystore.jks
+ssl.keystore.password=123456
+ssl.truststore=config/truststore.jks
+ssl.truststore.password=123456
+
+#PostgreSQL
+db.url=jdbc:postgresql://localhost:5432/Elim
+db.user=tu_usuario_postgres
+db.password=tu_contraseña
