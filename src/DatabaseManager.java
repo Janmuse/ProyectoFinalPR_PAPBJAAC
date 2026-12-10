@@ -15,6 +15,7 @@ public class DatabaseManager {
     private final String user;
     private final String password;
 
+    //primero verificamos el driver y leemos los datos del archivo de configuración
     public DatabaseManager(String rutaConfig) throws IOException {
         Properties props = new Properties();
 
@@ -32,7 +33,7 @@ public class DatabaseManager {
         this.password = props.getProperty("db.password");
 
     }
-
+    //se abre una conexion nueva
     private Connection getConnection() throws SQLException {
         return DriverManager.getConnection(url, user, password);
     }
@@ -52,7 +53,7 @@ public class DatabaseManager {
             throw new IllegalStateException("Algoritmo SHA-256 no disponible", e);
         }
     }
-
+    //registra una acción usando la conexion y la transacción recibida
     private void registrarAuditoria(Connection conn, Integer idUsuario, String canal, String accion) throws SQLException {
         String sql = "INSERT INTO auditoria_acciones (id_usuario, canal, accion) VALUES (?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -66,8 +67,8 @@ public class DatabaseManager {
             ps.executeUpdate();
         }
     }
-
-    private void rollbackSilencioso(Connection conn) {
+    //metodo que realiza un rollback silencioso que revierte la transacción sin ocultar el error original
+    private void rollback(Connection conn) {
         if (conn != null) {
             try {
                 conn.rollback();
@@ -122,11 +123,11 @@ public class DatabaseManager {
                 }
             }
 
-            registrarAuditoria(conn, idSolicitante, "SSL", "Creó usuario ID " + nuevoId + " (" + rol + ")");
+            registrarAuditoria(conn, idSolicitante, "SSL ", "Creó usuario ID " + nuevoId + " (" + rol + ")");
             conn.commit();
             return nuevoId;
         } catch (SQLException e) {
-            rollbackSilencioso(conn);
+            rollback(conn);
             throw e;
         } finally {
             if (conn != null) {
@@ -135,7 +136,7 @@ public class DatabaseManager {
             }
         }
     }
-
+    // se puede cambiar el rol de un usuario, si no existe nos devuelve null
     public boolean cambiarRol(int idSuperusuario, int idObjetivo, String nuevoRol) throws SQLException {
         String sql = "UPDATE usuarios SET rol = ? WHERE id_usuario = ?";
         Connection conn = null;
@@ -159,7 +160,7 @@ public class DatabaseManager {
             conn.rollback();
             return false;
         } catch (SQLException e) {
-            rollbackSilencioso(conn);
+            rollback(conn);
             throw e;
         } finally {
             if (conn != null) {
@@ -170,7 +171,7 @@ public class DatabaseManager {
     }
 
     //canal ssl/tls
-
+    //Registra las aportaciones o los egresos, nos devuelve el id del movimiento y el saldo 
     public String registrarMovimiento(int idRegistradoPor, int idMiembro, String tipo,
                                       BigDecimal monto, String concepto) throws SQLException {
         String sqlInsert = "INSERT INTO movimientos_financieros " +
@@ -208,9 +209,9 @@ public class DatabaseManager {
                     tipo + " #" + idMovimiento + " por $" + monto + " (usuario " + idMiembro + ")");
 
             conn.commit();
-            return idMovimiento + "|" + saldoActual.toPlainString();
+            return idMovimiento + " | " + saldoActual.toPlainString();
         } catch (SQLException e) {
-            rollbackSilencioso(conn);
+            rollback(conn);
             throw e;
         } finally {
             if (conn != null) {
@@ -219,7 +220,7 @@ public class DatabaseManager {
             }
         }
     }
-
+    // nos da el balance del saldo con los ingresos y egresos
     public String consultarBalance() throws SQLException {
         String sql = "SELECT " +
                      "COALESCE(SUM(CASE WHEN tipo = 'APORTACION' THEN monto ELSE 0 END), 0) AS ingresos, " +
@@ -232,10 +233,10 @@ public class DatabaseManager {
             BigDecimal ingresos = rs.getBigDecimal("ingresos");
             BigDecimal egresos = rs.getBigDecimal("egresos");
             BigDecimal saldo = ingresos.subtract(egresos);
-            return ingresos.toPlainString() + "|" + egresos.toPlainString() + "|" + saldo.toPlainString();
+            return ingresos.toPlainString() + " | " + egresos.toPlainString() + " | " + saldo.toPlainString();
         }
     }
-        //avisos,eventos y asistencias
+        //publica un evento o aviso la fecha puede ser null
     public int crearEventoOAviso(int idAutor, String tipo, String titulo,
                                  String descripcion, Timestamp fechaEvento) throws SQLException {
         String sql = "INSERT INTO avisos_eventos (id_autor, tipo, titulo, descripcion, fecha_evento) " +
@@ -266,7 +267,7 @@ public class DatabaseManager {
             conn.commit();
             return idGenerado;
         } catch (SQLException e) {
-            rollbackSilencioso(conn);
+            rollback(conn);
             throw e;
         } finally {
             if (conn != null) {
@@ -275,7 +276,7 @@ public class DatabaseManager {
             }
         }
     }
-
+    //Lista los eventos activos del más reciente al mas antiguo
     public List<String> listarEventosActivos() throws SQLException {
         String sql = "SELECT id_evento, tipo, titulo, COALESCE(TO_CHAR(fecha_evento, 'YYYY-MM-DD HH24:MI'), 'N/A') AS fecha " +
                      "FROM avisos_eventos WHERE estado = 'ACTIVO' ORDER BY fecha_creacion DESC";
@@ -292,7 +293,7 @@ public class DatabaseManager {
         }
         return lista;
     }
-
+    //Registra y actualiza las asistencias
     public void registrarAsistencia(int idEvento, int idUsuario, String estado) throws SQLException {
         String sql = "INSERT INTO asistencias (id_evento, id_usuario, estado) VALUES (?, ?, ?) " +
                      "ON CONFLICT (id_evento, id_usuario) DO UPDATE " +
@@ -312,7 +313,7 @@ public class DatabaseManager {
             registrarAuditoria(conn, idUsuario, "TCP", "Asistencia " + estado + " a evento #" + idEvento);
             conn.commit();
         } catch (SQLException e) {
-            rollbackSilencioso(conn);
+            rollback(conn);
             throw e;
         } finally {
             if (conn != null) {
@@ -332,7 +333,7 @@ public class DatabaseManager {
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             rs.next();
-            return rs.getInt("avisos") + "|" + rs.getInt("eventos");
+            return rs.getInt("avisos") + " | " + rs.getInt("eventos");
         }
     }
 }
