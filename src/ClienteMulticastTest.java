@@ -19,7 +19,7 @@ public class ClienteMulticastTest {
             String ipGrupo = props.getProperty("multicast.ip", "228.5.6.7");
             int puerto = Integer.parseInt(props.getProperty("multicast.puerto", "9877"));
             InetAddress grupo = InetAddress.getByName(ipGrupo);
-
+            //Alta en el grupo multicast
             try (MulticastSocket msocket = new MulticastSocket(puerto)) {
                 msocket.joinGroup(grupo);
                 System.out.println("[CLIENTE MULTICAST] Unido al grupo " + ipGrupo + ":" + puerto);
@@ -29,7 +29,7 @@ public class ClienteMulticastTest {
                 DatagramPacket paquete = new DatagramPacket(buffer, buffer.length);
 
                 for (int i = 0; i < 5; i++) {
-                    msocket.receive(paquete);
+                    msocket.receive(paquete); // bloquea hasta que llega un datagrama
                     String mensaje = new String(
                             paquete.getData(),
                             paquete.getOffset(),
@@ -37,9 +37,10 @@ public class ClienteMulticastTest {
                             StandardCharsets.UTF_8
                     );
                     System.out.println("[AVISO RECIBIDO] " + mensaje);
+                    //Restablece el tamaño antes de reutilizar el paquete
                     paquete.setLength(buffer.length);
                 }
-
+                //baja ordenada del grupo
                 msocket.leaveGroup(grupo);
                 System.out.println("[CLIENTE MULTICAST] Salida ordenada del grupo.");
             }

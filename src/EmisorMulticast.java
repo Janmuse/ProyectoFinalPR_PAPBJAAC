@@ -12,14 +12,14 @@ import java.net.MulticastSocket;
 
 
 public class EmisorMulticast implements Runnable {
-
+    //destino de la difusión y estado del emisor
     private final InetAddress grupo;
     private final int puerto;
     private final DatabaseManager db;
     private volatile boolean ejecutando = true;
 
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-
+    //lee la direccion y el puerto del grupo desde la configuración
     public EmisorMulticast(String rutaConfig, DatabaseManager db) throws IOException {
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream(rutaConfig)) {
@@ -65,7 +65,7 @@ public class EmisorMulticast implements Runnable {
                     String[] partes = resumen.split("\\|");
                     if (partes.length == 2) {
                         difundir("RECORDATORIO", "Resumen Comunidad",
-                                "Avisos activos: " + partes + " | Eventos activos: " + partes[1]);
+                                "Avisos activos: " + partes[0] + " | Eventos activos: " + partes[1]);
                     }
                 }
             } catch (InterruptedException ie) {
@@ -76,7 +76,7 @@ public class EmisorMulticast implements Runnable {
             }
         }
     }
-
+    
     public void detener() {
         this.ejecutando = false;
     }

@@ -9,7 +9,7 @@ import java.util.concurrent.Executors;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLServerSocketFactory;
-import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocket; // Servidor TLS que atiende la autenticación, usuarios y finanzas
 
 public class ServidorSSL implements Runnable {
 
@@ -18,6 +18,7 @@ public class ServidorSSL implements Runnable {
     private final SessionManager sessionManager;
     private final ExecutorService pool;
 
+    //Leemos el puerto y el keystore desde nuestro archivo de configuración
     public ServidorSSL(String rutaConfig, DatabaseManager db,
                        SessionManager sessionManager, ExecutorService pool) throws IOException {
         Properties props = new Properties();
@@ -65,7 +66,7 @@ public class ServidorSSL implements Runnable {
                          new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
                  PrintWriter out = new PrintWriter(
                          new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8), true)) {
-
+                //el handsahke negocia el cifrado antes de intercambiar los datos
                 s.startHandshake();
                 System.out.println("[SSL] Handshake exitoso con " + s.getRemoteSocketAddress()
                         + " | Cipher: " + s.getSession().getCipherSuite());
@@ -86,14 +87,15 @@ public class ServidorSSL implements Runnable {
             }
         }
    
-        //REVISAR
+        //interpreta un comando con campos separados por "|", puede responder "OK|comando|..." o bien "ERROR|código|mensaje"
           private String procesarComando(String comando) {
             if (comando.isEmpty()) return "ERROR|400|Comando vacío";
-            String[] p = comando.split("\\ | ");
+            String[] p = comando.split("\\|");
             String accion = p[0].toUpperCase();
 
             try {
                 switch (accion) {
+                    //Valida las credenciales y entrega un token de sesión
                     case "LOGIN": {
                         if (p.length < 3) return "ERROR|400|Uso: LOGIN|usuario|password";
                         String[] datos = db.autenticarUsuario(p[1], p[2]);
@@ -102,7 +104,7 @@ public class ServidorSSL implements Runnable {
                         String token = sessionManager.crearSesion(idUsuario, datos[1], datos[2]);
                         return "OK|LOGIN|" + idUsuario + "|" + datos[1] + "|" + token;
                     }
-
+                    //Solamente el SUPERUSUARIO Y ADMIN pueden crear un usuario
                     case "CREAR_USUARIO": {
                         if (p.length < 6) return "ERROR|400|Uso: CREAR_USUARIO|token|user|pass|nombre|rol";
                         SessionManager.Sesion sesion = sessionManager.validarToken(p[1]);
@@ -116,7 +118,7 @@ public class ServidorSSL implements Runnable {
                         int nuevoId = db.crearUsuario(sesion.idUsuario, p[2], p[3], p[4], p[5].toUpperCase());
                         return "OK|USUARIO_CREADO|" + nuevoId;
                     }
-
+                    // solamente un superusuario puede cambiar roles
                     case "CAMBIAR_ROL": {
                         if (p.length < 4) return "ERROR|400|Uso: CAMBIAR_ROL|token|id_usuario|nuevo_rol";
                         SessionManager.Sesion sesion = sessionManager.validarToken(p[1]);
@@ -129,7 +131,7 @@ public class ServidorSSL implements Runnable {
                         if (ok) sessionManager.invalidarUsuario(idObjetivo);
                         return ok ? "OK|ROL_ACTUALIZADO" : "ERROR|404|Usuario no encontrado";
                     }
-
+                    // solamente los tesoreros  superusuarios pueden registrar movimientos
                     case "REGISTRAR_MOVIMIENTO": {
                         if (p.length < 6) return "ERROR|400|Uso: REGISTRAR_MOVIMIENTO|token|id_miembro|APORTACION/EGRESO|monto|concepto";
                         SessionManager.Sesion sesion = sessionManager.validarToken(p[1]);
@@ -146,7 +148,7 @@ public class ServidorSSL implements Runnable {
                         );
                         return "OK|MOVIMIENTO|" + resultado;
                     }
-
+                    // solamente los tesoreros, administradores y superusuarios pueden consultar los balances
                     case "CONSULTAR_BALANCE": {
                         if (p.length < 2) return "ERROR|400|Uso: CONSULTAR_BALANCE|token";
                         SessionManager.Sesion sesion = sessionManager.validarToken(p[1]);
@@ -156,13 +158,13 @@ public class ServidorSSL implements Runnable {
                         }
                         return "OK|BALANCE|" + db.consultarBalance();
                     }
-
+                    //invalida el token
                     case "LOGOUT": {
                         if (p.length < 2) return "ERROR|400|Uso: LOGOUT|token";
                         sessionManager.cerrarSesion(p[1]);
                         return "OK|SESION_CERRADA";
                     }
-
+                    //Confirma la desconexión
                     case "SALIR":
                         return "OK|DESCONECTADO";
 
@@ -176,7 +178,6 @@ public class ServidorSSL implements Runnable {
             }
         }
     
-
         private boolean tieneRol(String rolActual, String... permitidos) {
             return Arrays.asList(permitidos).contains(rolActual);
         }

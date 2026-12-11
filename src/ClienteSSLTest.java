@@ -8,7 +8,7 @@ import javax.net.ssl.SSLSocket;
 import javax.net.ssl.SSLSocketFactory;
 
 public class ClienteSSLTest {
-
+    //Se conecta al servidor y envía los comandos que escribe el usuario
     public static void main(String[] args) {
         try {
             Properties props = new Properties();
@@ -18,6 +18,7 @@ public class ClienteSSLTest {
 
             String host = props.getProperty("server.host", "127.0.0.1");
             int puerto = Integer.parseInt(props.getProperty("puerto.ssl", "8443"));
+            //El truststore contiene el sertificado en el que confía el cliente
             System.setProperty("javax.net.ssl.trustStore", props.getProperty("ssl.truststore"));
             System.setProperty("javax.net.ssl.trustStorePassword", props.getProperty("ssl.truststore.password"));
 
@@ -29,7 +30,7 @@ public class ClienteSSLTest {
                  BufferedReader in = new BufferedReader(
                          new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
                  Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8)) {
-
+                //Limita TLS, fija la espera de lectura en 10 segundos y negocia el cifrado
                 socket.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
                 socket.setSoTimeout(10_000);
                 socket.startHandshake();
@@ -37,8 +38,8 @@ public class ClienteSSLTest {
                 System.out.println("Conexión segura establecida con " + host + ":" + puerto);
                 System.out.println("Protocolo: " + socket.getSession().getProtocol()
                         + " | Cipher Suite: " + socket.getSession().getCipherSuite());
-                System.out.println("Ejemplo: LOGIN|tesorero|123456  (escribe SALIR para terminar)");
-
+                System.out.println("Ejemplo:LOGIN|tesorero|123456  (escribe SALIR para terminar)");
+                //ciclo peticion->respuesta 
                 while (true) {
                     System.out.print("> ");
                     if (!scanner.hasNextLine()) break;

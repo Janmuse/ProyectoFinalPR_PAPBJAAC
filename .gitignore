@@ -1,0 +1,33 @@
+# Compilados de Java
+*.class
+bin/
+out/
+
+build/
+red.properties
+
+
+# Paquetes generados
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+*.cer
+*.crt
+*.jks
+*.keystore
+*.p12
+*.pfx
+
+# Registros y errores de la máquina virtual
+*.log
+hs_err_pid*
+replay_pid*
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# Claves y sistema operativo
+.env
