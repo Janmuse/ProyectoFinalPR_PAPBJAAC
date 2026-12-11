@@ -65,7 +65,7 @@ public class EmisorMulticast implements Runnable {
                     String[] partes = resumen.split("\\|");
                     if (partes.length == 2) {
                         difundir("RECORDATORIO", "Resumen Comunidad",
-                                "Avisos activos: " + partes + " | Eventos activos: " + partes[1]);
+                                "Avisos activos: " + partes + " | Eventos activos: " + partes[0]);
                     }
                 }
             } catch (InterruptedException ie) {
