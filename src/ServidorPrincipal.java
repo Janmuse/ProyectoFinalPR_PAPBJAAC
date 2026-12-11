@@ -14,12 +14,14 @@ public class ServidorPrincipal {
             EmisorMulticast emisorMulticast = new EmisorMulticast(rutaConfig, db);
             ServidorSSL servidorSSL = new ServidorSSL(rutaConfig, db, sessionManager, pool);
             ServidorTCP servidorTCP = new ServidorTCP(rutaConfig, db, sessionManager, emisorMulticast, pool);
+            ServidorUDPUnicast servidorUDP = new ServidorUDPUnicast(rutaConfig, db, sessionManager);
 
             pool.execute(emisorMulticast);
             pool.execute(servidorSSL);
             pool.execute(servidorTCP);
-
-            System.out.println("Servidor integrador (SSL + TCP + MULTICAST)");
+            pool.execute(servidorUDP);
+            
+            System.out.println("Servidor integrador (SSL + TCP + MULTICAST + UNICAST)");
         } catch (IOException e) {
             System.err.println("Error fatal al iniciar servicios: " + e.getMessage());
         }
