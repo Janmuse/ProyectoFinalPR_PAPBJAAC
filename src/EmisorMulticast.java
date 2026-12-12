@@ -9,17 +9,18 @@ import java.time.format.DateTimeFormatter;
 import java.util.Properties;
 import java.util.Scanner;
 import java.net.MulticastSocket;
+import java.net.NetworkInterface;
 
 
 public class EmisorMulticast implements Runnable {
-    //destino de la difusión y estado del emisor
+
     private final InetAddress grupo;
     private final int puerto;
     private final DatabaseManager db;
     private volatile boolean ejecutando = true;
-
+    private final String host;
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
-    //lee la direccion y el puerto del grupo desde la configuración
+
     public EmisorMulticast(String rutaConfig, DatabaseManager db) throws IOException {
         Properties props = new Properties();
         try (FileInputStream fis = new FileInputStream(rutaConfig)) {
@@ -29,6 +30,7 @@ public class EmisorMulticast implements Runnable {
         this.puerto = Integer.parseInt(props.getProperty("multicast.puerto", "9877"));
         this.grupo = InetAddress.getByName(ipGrupo);
         this.db = db;
+        this.host = props.getProperty("server.host");
     }
 
     /*
@@ -42,6 +44,12 @@ public class EmisorMulticast implements Runnable {
 
         try (MulticastSocket socket = new MulticastSocket()) {
             socket.setTimeToLive(2);
+            
+            NetworkInterface nif = NetworkInterface.getByInetAddress(InetAddress.getByName(host));
+            if (nif != null) {
+                socket.setNetworkInterface(nif);
+            }
+
             DatagramPacket paquete = new DatagramPacket(buffer, buffer.length, grupo, puerto);
              socket.send(paquete);
             System.out.println("[MULTICAST] Difusión enviada a " + grupo.getHostAddress() + ":" + puerto + " -> " + trama);
@@ -65,11 +73,7 @@ public class EmisorMulticast implements Runnable {
                     String[] partes = resumen.split("\\|");
                     if (partes.length == 2) {
                         difundir("RECORDATORIO", "Resumen Comunidad",
-<<<<<<< HEAD
                                 "Avisos activos: " + partes[0] + " | Eventos activos: " + partes[1]);
-=======
-                                "Avisos activos: " + partes + " | Eventos activos: " + partes[0]);
->>>>>>> 1d212e1d834ace89857f2f62691114f3063ad263
                     }
                 }
             } catch (InterruptedException ie) {
@@ -80,7 +84,7 @@ public class EmisorMulticast implements Runnable {
             }
         }
     }
-    
+
     public void detener() {
         this.ejecutando = false;
     }
