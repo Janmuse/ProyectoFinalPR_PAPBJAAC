@@ -295,7 +295,7 @@ public class ClienteIntegrador {
         } else {
             if (tieneRol("SECRETARIO", "ADMIN", "SUPERUSUARIO")) System.out.println("4. [TCP] Crear aviso o evento");
             if (tieneRol("TESORERO", "SUPERUSUARIO")) System.out.println("5. [SSL] Registrar movimiento financiero");
-            if (tieneRol("TESORERO", "ADMIN", "SUPERUSUARIO")) System.out.println("6. [SSL] Cons ultar balance financiero");
+            if (tieneRol("TESORERO", "ADMIN", "SUPERUSUARIO")) System.out.println("6. [SSL] Consultar balance financiero");
             if (tieneRol("ADMIN", "SUPERUSUARIO")) System.out.println("7. [SSL] Crear usuario");
             if (tieneRol("SUPERUSUARIO")) System.out.println("8. [SSL] Cambiar rol de usuario");
             System.out.println("9. [UDP] Diagnóstico rápido (ESTADO y ECHO)");
