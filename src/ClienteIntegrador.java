@@ -41,6 +41,7 @@ public class ClienteIntegrador {
     private String token;
     private String rol;
     private final String modo;
+    
 
     private ClienteIntegrador(String modo) {
         this.modo = modo;
@@ -200,7 +201,6 @@ public class ClienteIntegrador {
     //MULTICAST Y HEARTBEAT UDP
 
     // Une al cliente al grupo 228.5.6.7 y lanza un hilo secundario "hilo-multicast" para no bloquear el menú
-    @SuppressWarnings("deprecation")
     private void unirseAlGrupo() throws IOException {
         grupo = InetAddress.getByName(props.getProperty("multicast.ip"));
         int puerto = puerto("multicast.puerto");
@@ -420,15 +420,11 @@ public class ClienteIntegrador {
             if (tcpOut != null) enviarTCP("SALIR");
         } catch (IOException ignored) {}
     }
-    @SuppressWarnings("deprecation")
+    
     private void salirDelGrupo() {
-        if (mcSocket == null) return;
-        try {
-            mcSocket.leaveGroup(grupo);
-        } catch (IOException e) {
-            System.err.println("No se pudo salir del grupo Multicast: " + e.getMessage());
-        }
+    if (mcSocket != null) {
         mcSocket.close();
+        }
     }
 
     private void cerrarRecurso(Closeable recurso) {
