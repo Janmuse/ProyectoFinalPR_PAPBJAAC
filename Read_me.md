@@ -1,4 +1,4 @@
-# Sistema Integrador Distribuido de Gestión Comunitaria (Proyecto Final PR)
+# ProyectoFinalPR_PAPBJAAC #
 Proyecto final de programacion de redes que usa los protocolos de red vistos en la clase programacion de redes
 **Integrantes:** Andrade Cabrera Jorge Antonio | Portilla Amezcua Paola Betzabeth  
 **Repositorio:** https://github.com/Janmuse/ProyectoFinalPR_PAPBJAAC
