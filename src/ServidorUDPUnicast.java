@@ -61,7 +61,7 @@ public class ServidorUDPUnicast implements Runnable {
     }
 
     private String procesarDatagrama(String mensaje) {
-            String[] p = mensaje.split("\\|");
+            String[] p = mensaje.split("\\|", 3);
             if (p.length < 2) {
                 return "ERROR|400|Formato esperado: COMANDO|token";
             }
@@ -76,6 +76,10 @@ public class ServidorUDPUnicast implements Runnable {
             switch (comando) {
                 case "PING":
                     return "PONG DESDE EL SERVIDOR|" + sesion.rol + "|" + Instant.now().toString();
+
+                case "ECHO":
+                    String eco = (p.length >= 3 && !p[2].trim().isEmpty()) ? p[2].trim() : "(vacío)";
+                    return "OK|ECHO|" + sesion.rol + "|" + eco;
 
                 case "ESTADO":
                     try {
