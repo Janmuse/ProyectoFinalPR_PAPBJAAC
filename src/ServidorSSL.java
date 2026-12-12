@@ -139,11 +139,27 @@ public class ServidorSSL implements Runnable {
                         if (!tieneRol(sesion.rol, "TESORERO", "SUPERUSUARIO")) {
                             return "ERROR|403|Permisos insuficientes para operar finanzas";
                         }
+                        
+                        String tipo = p[3].trim().toUpperCase();
+                        if (!"APORTACION".equals(tipo) && !"EGRESO".equals(tipo)) {
+                            return "ERROR|400|Tipo inválido. Usa APORTACION o EGRESO";
+                            }
+                        
+                        BigDecimal monto = new BigDecimal(p[4].trim());
+                        if (monto.compareTo(BigDecimal.ZERO) <= 0) {
+                            return "ERROR|400|El monto debe ser mayor a cero";
+                                 }
+
+                        String concepto = p[5].trim();
+                        if (concepto.isEmpty()) {
+                                return "ERROR|400|El concepto no puede estar vacío";
+                                }
+
                         String resultado = db.registrarMovimiento(
                                 sesion.idUsuario,
                                 Integer.parseInt(p[2]),
-                                p[3].toUpperCase(),
-                                new BigDecimal(p[4]),
+                                tipo,
+                                monto,
                                 p[5]
                         );
                         return "OK|MOVIMIENTO|" + resultado;
