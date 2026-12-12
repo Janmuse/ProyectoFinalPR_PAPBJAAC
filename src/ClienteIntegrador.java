@@ -369,7 +369,7 @@ public class ClienteIntegrador {
     private void diagnosticoUDP() throws IOException {
         System.out.println("Estado -> " + enviarUDP("ESTADO|" + token));
         String texto = leer("Mensaje para prueba ECHO");
-        System.out.println("Echo   -> " + enviarUDP("ECHO|" + token + "|" + texto));
+        System.out.println("Echo -> " + enviarUDP("ECHO|" + token + "|" + texto));
     }
 
     // Valida que no se ingrese '|' porque es el delimitador de tramas del protocolo
