@@ -285,7 +285,7 @@ public class ClienteIntegrador {
     }
 
     private void mostrarOpciones() {
-        System.out.println("\n [ MENÚ [" + rol + " | modo " + modo + "] ");
+        System.out.println("\n -- [ MENÚ " + rol + " | modo " + modo + "] -- ");
         System.out.println("1. [TCP] Listar eventos y avisos");
         if (esComunidad()) {
             System.out.println("2. [TCP] Registrar asistencia a evento");
